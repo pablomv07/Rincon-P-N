@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F43F5E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nuestro Rincón" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Nuestro Rincón — Pablo & Nuria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF6F2; color: #3D2C2E; -webkit-tap-highlight-color: transparent; }
+    h1, h2, .serif { font-family: 'Cormorant Garamond', serif; }
+    .polaroid { background: #fff; padding: 10px 10px 26px 10px; box-shadow: 0 8px 20px rgba(61,44,46,0.08); border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- PANTALLA DE ACCESO / CÓDIGO -->
+  <div id="setup-screen" class="min-h-screen flex flex-col justify-center px-6 max-w-md mx-auto">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-rose-100 text-rose-500 text-2xl mb-3">💌</div>
+      <h1 class="text-4xl font-bold text-[#3D2C2E]">Nuestro Rincón</h1>
+      <p class="text-sm text-[#7A6366] mt-2">Un lugar íntimo y sincronizado en tiempo real para guardar vuestra historia, planes, fotos y notitas desde ambos móviles.</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-rose-100 space-y-5">
+      <div class="grid grid-cols-2 bg-[#F5EDE6] p-1 rounded-2xl text-sm font-medium">
+        <button type="button" id="tab-create" class="py-2 rounded-xl bg-white shadow-sm text-[#3D2C2E]">Crear espacio nuevo</button>
+        <button type="button" id="tab-join" class="py-2 rounded-xl text-[#7A6366]">Tengo un código</button>
+      </div>
+
+      <div id="create-fields" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#7A6366] mb-1">Vuestros nombres</label>
+          <input id="input-names" type="text" value="Pablo & Nuria" class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-[#FAF6F2] focus:outline-none focus:border-rose-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#7A6366] mb-1">Fecha en que empezó todo</label>
+          <input id="input-start-date" type="date" value="2025-06-14" class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-[#FAF6F2] focus:outline-none focus:border-rose-400" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#7A6366] mb-1">¿Quién está usando este móvil?</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="role-yo" class="py-3 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm">Pablo ❤️</button>
+          <button type="button" id="role-nuria" class="py-3 rounded-xl border border-stone-200 bg-[#FAF6F2] font-semibold text-sm">Nuria 🌸</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-[#7A6366] mb-1">Código de pareja (el mismo en ambos móviles)</label>
+        <input id="input-code" type="text" value="PABLO-NURIA-26" placeholder="Ej: PABLO-NURIA-26" class="w-full px-4 py-3 rounded-xl border border-stone-200 bg-[#FAF6F2] uppercase font-bold tracking-wider focus:outline-none focus:border-rose-400" />
+      </div>
+
+      <p id="setup-error" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-xl text-center font-medium"></p>
+
+      <button type="button" id="btn-enter" class="w-full py-3.5 rounded-2xl bg-rose-500 active:bg-rose-600 text-white font-semibold shadow-md shadow-rose-200 transition cursor-pointer">
+        Entrar a Nuestro Rincón ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app-screen" class="hidden max-w-md mx-auto">
+    <header class="sticky top-0 z-20 bg-[#FAF6F2]/90 backdrop-blur-md px-5 py-4 flex items-center justify-between border-b border-rose-100/70">
+      <div>
+        <h1 id="header-names" class="text-2xl font-bold leading-none">Pablo & Nuria</h1>
+        <p class="text-xs text-[#7A6366] mt-1 flex items-center gap-1.5">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span id="sync-label">Conectado</span> · <span id="header-code">PABLO-NURIA-26</span> · <span id="header-role">Pablo ❤️</span>
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="btn-sync" class="p-2.5 rounded-full bg-white border border-rose-100 text-rose-500 shadow-sm text-sm" title="Sincronizar ahora">🔄</button>
+        <button type="button" id="btn-share" class="p-2.5 rounded-full bg-white border border-rose-100 text-rose-500 shadow-sm text-sm" title="Compartir código">📤</button>
+        <button type="button" id="btn-logout" class="p-2.5 rounded-full bg-white border border-stone-200 text-stone-500 shadow-sm text-sm" title="Cambiar código">⚙️</button>
+      </div>
+    </header>
+
+    <!-- TAB: INICIO -->
+    <main id="view-inicio" class="p-5 space-y-5">
+      <div class="bg-gradient-to-br from-rose-500 to-pink-600 text-white rounded-3xl p-6 shadow-lg shadow-rose-200">
+        <p class="text-xs uppercase tracking-widest opacity-85 font-semibold">Juntos desde el <span id="display-start-date">14 jun 2025</span></p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="days-together" class="text-5xl font-bold serif">0</span>
+          <span class="text-lg opacity-90">días de historia</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/20 text-center text-xs">
+          <div><span id="months-together" class="block text-lg font-bold">0</span>meses</div>
+          <div><span id="hours-together" class="block text-lg font-bold">0</span>horas</div>
+          <div><span id="seconds-together" class="block text-lg font-bold">0</span>segundos</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-rose-100 shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-500">⏳ Próximo plan juntos</span>
+          <button type="button" id="btn-see-plans" class="text-xs text-[#7A6366] underline">Ver todos</button>
+        </div>
+        <div id="next-plan-box">
+          <p class="text-sm text-[#7A6366]">Sin próxima cita programada. ¡Añade una en Planes!</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-rose-100 shadow-sm space-y-3">
+        <h2 class="text-2xl font-bold">💌 Notitas de amor</h2>
+        <div class="flex gap-2">
+          <input id="note-input" type="text" placeholder="Escribe algo bonito para hoy..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm focus:outline-none focus:border-rose-400" />
+          <button type="button" id="btn-add-note" class="px-4 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold">Enviar</button>
+        </div>
+        <div id="notes-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+      </div>
+    </main>
+
+    <!-- TAB: RECUERDOS -->
+    <main id="view-recuerdos" class="hidden p-5 space-y-5">
+      <div class="flex justify-between items-center">
+        <h2 class="text-3xl font-bold">📖 Nuestros Recuerdos</h2>
+        <button type="button" id="btn-toggle-mem" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold">+ Añadir</button>
+      </div>
+
+      <div id="memory-form" class="hidden bg-white p-4 rounded-2xl border border-rose-100 space-y-3">
+        <input id="mem-title" type="text" placeholder="Título del recuerdo (ej: Primer viaje)" class="w-full px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="mem-date" type="date" class="px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm" />
+          <input id="mem-place" type="text" placeholder="Lugar" class="px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm" />
+        </div>
+        <textarea id="mem-story" rows="3" placeholder="Cuenta qué pasó ese día..." class="w-full px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm"></textarea>
+        <button type="button" id="btn-save-mem" class="w-full py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold">Guardar recuerdo</button>
+      </div>
+
+      <div id="memories-list" class="space-y-4"></div>
+    </main>
+
+    <!-- TAB: PLANES Y BUCKET LIST -->
+    <main id="view-planes" class="hidden p-5 space-y-5">
+      <h2 class="text-3xl font-bold">✨ Planes y Deseos</h2>
+
+      <div class="bg-white p-4 rounded-2xl border border-rose-100 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-rose-500">Nueva cita con cuenta atrás</p>
+        <input id="plan-title" type="text" placeholder="¿Qué vamos a hacer? (ej: Cena romántica)" class="w-full px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm" />
+        <input id="plan-date" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm" />
+        <button type="button" id="btn-save-plan" class="w-full py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold">Programar plan</button>
+      </div>
+
+      <div id="plans-list" class="space-y-2.5"></div>
+
+      <div class="bg-white p-4 rounded-2xl border border-rose-100 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#7A6366]">🎯 Lista de cosas por hacer juntos</p>
+        <div class="flex gap-2">
+          <input id="bucket-input" type="text" placeholder="Ej: Ver auroras boreales..." class="flex-1 px-3 py-2 rounded-xl bg-[#FAF6F2] border border-stone-200 text-sm" />
+          <button type="button" id="btn-add-bucket" class="px-3.5 py-2 rounded-xl bg-[#3D2C2E] text-white text-sm font-semibold">+</button>
+        </div>
+        <div id="bucket-list" class="space-y-2"></div>
+      </div>
+    </main>
+
+    <!-- TAB: CALENDARIO -->
+    <main id="view-calendario" class="hidden p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="cal-month-label" class="text-3xl font-bold capitalize">Calendario</h2>
+        <div class="flex gap-2">
+          <button type="button" id="btn-prev-month" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm">◀</button>
+          <button type="button" id="btn-next-month" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-sm">▶</button>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-3xl border border-rose-100 shadow-sm">
+        <div class="grid grid-cols-7 text-center text-xs font-bold text-[#7A6366] mb-2">
+          <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1 text-center text-sm"></div>
+      </div>
+    </main>
+
+    <!-- TAB: ÁLBUM -->
+    <main id="view-album" class="hidden p-5 space-y-5">
+      <div class="flex justify-between items-center">
+        <h2 class="text-3xl font-bold">📸 Álbum Polaroid</h2>
+        <label class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold cursor-pointer">
+          + Subir foto
+          <input id="photo-file" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+      <div id="album-grid" class="grid grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-rose-100 max-w-md mx-auto grid grid-cols-5 py-2 text-[11px] font-medium text-[#7A6366]">
+      <button type="button" data-tab="inicio" id="nav-inicio" class="nav-btn flex flex-col items-center gap-0.5 text-rose-500 font-bold"><span>🏠</span>Inicio</button>
+      <button type="button" data-tab="recuerdos" id="nav-recuerdos" class="nav-btn flex flex-col items-center gap-0.5"><span>📖</span>Recuerdos</button>
+      <button type="button" data-tab="planes" id="nav-planes" class="nav-btn flex flex-col items-center gap-0.5"><span>✨</span>Planes</button>
+      <button type="button" data-tab="calendario" id="nav-calendario" class="nav-btn flex flex-col items-center gap-0.5"><span>📅</span>Calendario</button>
+      <button type="button" data-tab="album" id="nav-album" class="nav-btn flex flex-col items-center gap-0.5"><span>📸</span>Álbum</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const FIREBASE_DB_URL = "https://el-rincon-cd5ca-default-rtdb.europe-west1.firebasedatabase.app";
+      let memoryStore = {};
+      let memoryCode = "";
+      let memoryRole = "Pablo ❤️";
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function readPref(key, fallback) {
+        try {
+          const v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          if (key === "nr_code") return memoryCode;
+          if (key === "nr_role") return memoryRole;
+          return memoryStore[key] || fallback;
+        }
+      }
+
+      function writePref(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          if (key === "nr_code") memoryCode = val;
+          else if (key === "nr_role") memoryRole = val;
+          else memoryStore[key] = val;
+        }
+      }
+
+      function removePref(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          if (key === "nr_code") memoryCode = "";
+          delete memoryStore[key];
+        }
+      }
+
+      const state = {
+        mode: "create",
+        role: readPref("nr_role", "Pablo ❤️"),
+        code: readPref("nr_code", ""),
+        data: {
+          names: "Pablo & Nuria",
+          startDate: "2025-06-14",
+          updatedAt: 0,
+          notes: [],
+          memories: [],
+          plans: [],
+          bucket: [],
+          photos: []
+        }
+      };
+
+      let calDate = new Date();
+      let syncTimer = null;
+
+      function setSyncStatus(status) {
+        const dot = document.getElementById("sync-dot");
+        const label = document.getElementById("sync-label");
+        if (!dot || !label) return;
+        if (status === "ok") {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+          label.textContent = "Sincronizado";
+        } else if (status === "syncing") {
+          dot.className = "w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block";
+          label.textContent = "Sincronizando...";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
+          label.textContent = "Sin conexión";
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const tabCreate = document.getElementById("tab-create");
+        const tabJoin = document.getElementById("tab-join");
+        const createFields = document.getElementById("create-fields");
+        const errEl = document.getElementById("setup-error");
+        if (tabCreate) tabCreate.className = mode === "create" ? "py-2 rounded-xl bg-white shadow-sm text-[#3D2C2E]" : "py-2 rounded-xl text-[#7A6366]";
+        if (tabJoin) tabJoin.className = mode === "join" ? "py-2 rounded-xl bg-white shadow-sm text-[#3D2C2E]" : "py-2 rounded-xl text-[#7A6366]";
+        if (createFields) createFields.style.display = mode === "create" ? "block" : "none";
+        if (errEl) errEl.classList.add("hidden");
+      }
+
+      function selectRole(role) {
+        state.role = role;
+        writePref("nr_role", role);
+        const rYo = document.getElementById("role-yo");
+        const rNuria = document.getElementById("role-nuria");
+        if (rYo) rYo.className = role === "Pablo ❤️" ? "py-3 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm" : "py-3 rounded-xl border border-stone-200 bg-[#FAF6F2] font-semibold text-sm";
+        if (rNuria) rNuria.className = role === "Nuria 🌸" ? "py-3 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm" : "py-3 rounded-xl border border-stone-200 bg-[#FAF6F2] font-semibold text-sm";
+      }
+
+      function sanitizeCode(raw) {
+        return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9-_]/g, "");
+      }
+
+      function normalizeData(raw) {
+        const d = raw && typeof raw === "object" ? raw : {};
+        return {
+          names: d.names || "Pablo & Nuria",
+          startDate: d.startDate || "2025-06-14",
+          updatedAt: Number(d.updatedAt) || 0,
+          notes: Array.isArray(d.notes) ? d.notes : [],
+          memories: Array.isArray(d.memories) ? d.memories : [],
+          plans: Array.isArray(d.plans) ? d.plans : [],
+          bucket: Array.isArray(d.bucket) ? d.bucket : [],
+          photos: Array.isArray(d.photos) ? d.photos : []
+        };
+      }
+
+      function enterSpace() {
+        const btn = document.getElementById("btn-enter");
+        const errEl = document.getElementById("setup-error");
+        const codeInput = document.getElementById("input-code");
+        if (errEl) errEl.classList.add("hidden");
+
+        const code = sanitizeCode(codeInput ? codeInput.value : "PABLO-NURIA-26");
+        if (!code) {
+          if (errEl) {
+            errEl.textContent = "Escribe un código de pareja válido (ej: PABLO-NURIA-26).";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+
+        if (btn) btn.textContent = "Entrando... 💌";
+        state.code = code;
+        writePref("nr_code", code);
+        writePref("nr_role", state.role);
+
+        const namesEl = document.getElementById("input-names");
+        const startEl = document.getElementById("input-start-date");
+
+        const savedLocal = readPref("nr_data_" + code, "");
+        if (savedLocal) {
+          try {
+            state.data = normalizeData(JSON.parse(savedLocal));
+          } catch (e) {}
+        } else {
+          state.data = normalizeData({
+            names: (namesEl && namesEl.value.trim()) || "Pablo & Nuria",
+            startDate: (startEl && startEl.value) || "2025-06-14",
+            updatedAt: Date.now(),
+            notes: [{ id: Date.now(), author: state.role, text: "¡Bienvenidos a nuestro rincón! ❤️", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), reaction: "❤️" }],
+            memories: [],
+            plans: [],
+            bucket: [{ id: 1, text: "Escapada de fin de semana juntos", done: false }],
+            photos: []
+          });
+          saveLocal();
+        }
+
+        openApp();
+        pullFromFirebase(true);
+        if (syncTimer) clearInterval(syncTimer);
+        syncTimer = setInterval(function () { pullFromFirebase(false); }, 3500);
+      }
+
+      function getSpaceEndpoint() {
+        return FIREBASE_DB_URL + "/spaces/" + encodeURIComponent(state.code) + ".json";
+      }
+
+      function pullFromFirebase(isFirstLoad) {
+        if (!state.code || typeof window.fetch !== "function") return;
+        window.fetch(getSpaceEndpoint(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (remote) {
+            if (remote && typeof remote === "object" && remote.names) {
+              const normalized = normalizeData(remote);
+              if (normalized.updatedAt >= (state.data.updatedAt || 0) || isFirstLoad) {
+                state.data = normalized;
+                saveLocal();
+                renderAll();
+              }
+            } else if (remote === null && isFirstLoad) {
+              pushToFirebase();
+            }
+            setSyncStatus("ok");
+          })
+          .catch(function () {
+            setSyncStatus("offline");
+          });
+      }
+
+      function pushToFirebase() {
+        if (!state.code || typeof window.fetch !== "function") return;
+        setSyncStatus("syncing");
+        window.fetch(getSpaceEndpoint(), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.data)
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            setSyncStatus("ok");
+          })
+          .catch(function () {
+            setSyncStatus("offline");
+          });
+      }
+
+      function syncNow(manual) {
+        if (manual) setSyncStatus("syncing");
+        pullFromFirebase(false);
+      }
+
+      function saveLocal() {
+        writePref("nr_data_" + state.code, JSON.stringify(state.data));
+      }
+
+      function persist() {
+        state.data.updatedAt = Date.now();
+        saveLocal();
+        renderAll();
+        pushToFirebase();
+      }
+
+      function openApp() {
+        const setup = document.getElementById("setup-screen");
+        const app = document.getElementById("app-screen");
+        const hCode = document.getElementById("header-code");
+        const hRole = document.getElementById("header-role");
+        if (setup) setup.classList.add("hidden");
+        if (app) app.classList.remove("hidden");
+        if (hCode) hCode.textContent = state.code;
+        if (hRole) hRole.textContent = state.role;
+        renderAll();
+      }
+
+      function logout() {
+        removePref("nr_code");
+        if (syncTimer) clearInterval(syncTimer);
+        const setup = document.getElementById("setup-screen");
+        const app = document.getElementById("app-screen");
+        const btn = document.getElementById("btn-enter");
+        if (app) app.classList.add("hidden");
+        if (setup) setup.classList.remove("hidden");
+        if (btn) btn.textContent = "Entrar a Nuestro Rincón ✨";
+      }
+
+      function shareCode() {
+        const baseUrl = window.location.href.split("?")[0];
+        const url = baseUrl + "?code=" + encodeURIComponent(state.code);
+        const text = "Entra a Nuestro Rincón con nuestro código: " + state.code + "
+" + url;
+        if (navigator.share) {
+          navigator.share({ title: "Nuestro Rincón", text: text, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            window.alert("¡Enlace y código copiados! Envíaselo a Nuria: " + state.code);
+          }).catch(function () {
+            window.prompt("Copia este enlace y envíaselo a Nuria:", url);
+          });
+        } else {
+          window.prompt("Copia este enlace y envíaselo a Nuria:", url);
+        }
+      }
+
+      function switchTab(tab) {
+        ["inicio", "recuerdos", "planes", "calendario", "album"].forEach(function (t) {
+          const view = document.getElementById("view-" + t);
+          const nav = document.getElementById("nav-" + t);
+          if (view) view.classList.toggle("hidden", t !== tab);
+          if (nav) nav.className = t === tab ? "nav-btn flex flex-col items-center gap-0.5 text-rose-500 font-bold" : "nav-btn flex flex-col items-center gap-0.5";
+        });
+        if (tab === "calendario") renderCalendar();
+      }
+
+      function toggleForm(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden");
+      }
+
+      function addNote() {
+        const input = document.getElementById("note-input");
+        if (!input || !input.value.trim()) return;
+        state.data.notes = state.data.notes || [];
+        state.data.notes.unshift({
+          id: Date.now(),
+          author: state.role,
+          text: input.value.trim(),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          reaction: "❤️"
+        });
+        input.value = "";
+        persist();
+      }
+
+      function cycleReaction(id) {
+        const icons = ["❤️", "😘", "🫂", "✨"];
+        const note = (state.data.notes || []).find(function (n) { return n.id === id; });
+        if (note) {
+          note.reaction = icons[(icons.indexOf(note.reaction || "❤️") + 1) % icons.length];
+          persist();
+        }
+      }
+
+      function deleteNote(id) {
+        state.data.notes = (state.data.notes || []).filter(function (n) { return n.id !== id; });
+        persist();
+      }
+
+      function addMemory() {
+        const titleEl = document.getElementById("mem-title");
+        const dateEl = document.getElementById("mem-date");
+        const placeEl = document.getElementById("mem-place");
+        const storyEl = document.getElementById("mem-story");
+        const title = titleEl ? titleEl.value.trim() : "";
+        if (!title) return;
+        state.data.memories = state.data.memories || [];
+        state.data.memories.unshift({
+          id: Date.now(),
+          title: title,
+          date: dateEl ? dateEl.value : "",
+          place: placeEl ? placeEl.value.trim() : "",
+          story: storyEl ? storyEl.value.trim() : "",
+          author: state.role
+        });
+        if (titleEl) titleEl.value = "";
+        if (storyEl) storyEl.value = "";
+        toggleForm("memory-form");
+        persist();
+      }
+
+      function deleteMemory(id) {
+        state.data.memories = (state.data.memories || []).filter(function (m) { return m.id !== id; });
+        persist();
+      }
+
+      function addPlan() {
+        const titleEl = document.getElementById("plan-title");
+        const dateEl = document.getElementById("plan-date");
+        const title = titleEl ? titleEl.value.trim() : "";
+        const date = dateEl ? dateEl.value : "";
+        if (!title || !date) return;
+        state.data.plans = state.data.plans || [];
+        state.data.plans.push({ id: Date.now(), title: title, date: date });
+        state.data.plans.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+        if (titleEl) titleEl.value = "";
+        persist();
+      }
+
+      function deletePlan(id) {
+        state.data.plans = (state.data.plans || []).filter(function (p) { return p.id !== id; });
+        persist();
+      }
+
+      function addBucket() {
+        const input = document.getElementById("bucket-input");
+        if (!input || !input.value.trim()) return;
+        state.data.bucket = state.data.bucket || [];
+        state.data.bucket.push({ id: Date.now(), text: input.value.trim(), done: false });
+        input.value = "";
+        persist();
+      }
+
+      function toggleBucket(id) {
+        const item = (state.data.bucket || []).find(function (b) { return b.id === id; });
+        if (item) {
+          item.done = !item.done;
+          persist();
+        }
+      }
+
+      function deleteBucket(id) {
+        state.data.bucket = (state.data.bucket || []).filter(function (b) { return b.id !== id; });
+        persist();
+      }
+
+      function handlePhotoUpload(e) {
+        const file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+        const caption = window.prompt("Escribe una leyenda bonita para esta foto:") || "Nosotros ❤️";
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const maxW = 480;
+            const scale = maxW / (img.width || maxW);
+            canvas.width = maxW;
+            canvas.height = (img.height || maxW) * scale;
+            const ctx = canvas.getContext("2d");
+            if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.data.photos = state.data.photos || [];
+            state.data.photos.unshift({
+              id: Date.now(),
+              src: canvas.toDataURL("image/jpeg", 0.6),
+              caption: caption,
+              date: new Date().toLocaleDateString("es-ES")
+            });
+            persist();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function deletePhoto(id) {
+        state.data.photos = (state.data.photos || []).filter(function (ph) { return ph.id !== id; });
+        persist();
+      }
+
+      function updateCounters() {
+        const startStr = state.data.startDate || "2025-06-14";
+        const start = new Date(startStr + "T00:00:00");
+        const now = new Date();
+        const diff = Math.max(0, now - start);
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const dEl = document.getElementById("days-together");
+        const mEl = document.getElementById("months-together");
+        const hEl = document.getElementById("hours-together");
+        const sEl = document.getElementById("seconds-together");
+        const dispEl = document.getElementById("display-start-date");
+        if (dEl) dEl.textContent = days;
+        if (mEl) mEl.textContent = Math.floor(days / 30.44);
+        if (hEl) hEl.textContent = Math.floor(diff / (1000 * 60 * 60)).toLocaleString("es-ES");
+        if (sEl) sEl.textContent = Math.floor(diff / 1000).toLocaleString("es-ES");
+        if (dispEl && !isNaN(start.getTime())) {
+          dispEl.textContent = start.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+        }
+      }
+
+      function renderAll() {
+        const hNames = document.getElementById("header-names");
+        if (hNames) hNames.textContent = state.data.names || "Pablo & Nuria";
+        updateCounters();
+
+        const plans = state.data.plans || [];
+        const upcoming = plans.find(function (p) { return new Date(p.date) > new Date(); });
+        const nextBox = document.getElementById("next-plan-box");
+        if (nextBox) {
+          if (upcoming) {
+            const diffDays = Math.ceil((new Date(upcoming.date) - new Date()) / (1000 * 60 * 60 * 24));
+            nextBox.innerHTML = '<div class="flex justify-between items-center"><div><p class="font-bold text-base">' + escapeHtml(upcoming.title) + '</p><p class="text-xs text-[#7A6366]">' + escapeHtml(new Date(upcoming.date).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })) + '</p></div><span class="px-3 py-1 rounded-full bg-rose-100 text-rose-600 font-bold text-xs">En ' + diffDays + ' días</span></div>';
+          } else {
+            nextBox.innerHTML = '<p class="text-sm text-[#7A6366]">Sin próxima cita programada. ¡Añade una en Planes!</p>';
+          }
+        }
+
+        const notes = state.data.notes || [];
+        const notesList = document.getElementById("notes-list");
+        if (notesList) {
+          notesList.innerHTML = notes.map(function (n) {
+            return '<div class="p-3 rounded-2xl bg-[#FAF6F2] flex justify-between items-start gap-2"><div class="min-w-0 flex-1"><p class="text-[11px] font-bold text-rose-500">' + escapeHtml(n.author) + ' · <span class="text-[#7A6366] font-normal">' + escapeHtml(n.time) + '</span></p><p class="text-sm mt-0.5 break-words">' + escapeHtml(n.text) + '</p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-note-id="' + n.id + '" class="note-react text-base bg-white px-2 py-0.5 rounded-full shadow-sm">' + escapeHtml(n.reaction || "❤️") + '</button><button type="button" data-del-note="' + n.id + '" class="del-note text-xs text-stone-400 hover:text-rose-500 px-1.5 py-0.5" title="Borrar">✕</button></div></div>';
+          }).join("");
+        }
+
+        const memories = state.data.memories || [];
+        const memList = document.getElementById("memories-list");
+        if (memList) {
+          memList.innerHTML = memories.length ? memories.map(function (m) {
+            return '<div class="bg-white p-5 rounded-3xl border border-rose-100 shadow-sm"><div class="flex justify-between items-center text-xs text-rose-500 font-semibold"><span>' + escapeHtml(m.date || "Fecha especial") + '</span><div class="flex items-center gap-2"><span>' + escapeHtml(m.place || "") + '</span><button type="button" data-del-mem="' + m.id + '" class="del-mem text-stone-400 hover:text-rose-500" title="Borrar">✕</button></div></div><h3 class="text-xl font-bold serif mt-1">' + escapeHtml(m.title) + '</h3><p class="text-sm text-[#5C494B] mt-2 leading-relaxed whitespace-pre-line">' + escapeHtml(m.story) + '</p></div>';
+          }).join("") : '<p class="text-sm text-[#7A6366] text-center py-6">Aún no hay recuerdos guardados.</p>';
+        }
+
+        const plansList = document.getElementById("plans-list");
+        if (plansList) {
+          plansList.innerHTML = plans.map(function (p) {
+            return '<div class="bg-white p-4 rounded-2xl border border-rose-100 flex justify-between items-center gap-2"><div><p class="font-semibold text-sm">' + escapeHtml(p.title) + '</p><p class="text-xs text-[#7A6366]">' + escapeHtml(new Date(p.date).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })) + '</p></div><div class="flex items-center gap-2"><span>🗓️</span><button type="button" data-del-plan="' + p.id + '" class="del-plan text-xs text-stone-400 hover:text-rose-500 px-1" title="Borrar">✕</button></div></div>';
+          }).join("");
+        }
+
+        const bucket = state.data.bucket || [];
+        const bucketList = document.getElementById("bucket-list");
+        if (bucketList) {
+          bucketList.innerHTML = bucket.map(function (b) {
+            return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF6F2]"><label data-bucket-id="' + b.id + '" class="bucket-item flex items-center gap-3 cursor-pointer flex-1 min-w-0"><input type="checkbox" ' + (b.done ? "checked" : "") + ' class="accent-rose-500 w-4 h-4 pointer-events-none shrink-0" /><span class="text-sm break-words ' + (b.done ? "line-through text-[#7A6366]" : "") + '">' + escapeHtml(b.text) + '</span></label><button type="button" data-del-bucket="' + b.id + '" class="del-bucket text-xs text-stone-400 hover:text-rose-500 px-1.5" title="Borrar">✕</button></div>';
+          }).join("");
+        }
+
+        const photos = state.data.photos || [];
+        const albumGrid = document.getElementById("album-grid");
+        if (albumGrid) {
+          albumGrid.innerHTML = photos.length ? photos.map(function (ph) {
+            return '<div class="polaroid relative"><button type="button" data-del-photo="' + ph.id + '" class="del-photo absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 text-white text-xs flex items-center justify-center" title="Borrar foto">✕</button><img src="' + ph.src + '" class="w-full aspect-square object-cover rounded-sm" /><p class="text-xs font-semibold mt-2 text-center">' + escapeHtml(ph.caption) + '</p><p class="text-[10px] text-[#7A6366] text-center">' + escapeHtml(ph.date) + '</p></div>';
+          }).join("") : '<p class="col-span-2 text-sm text-[#7A6366] text-center py-6">Sube vuestra primera foto juntos 📸</p>';
+        }
+      }
+
+      function changeMonth(delta) {
+        calDate.setMonth(calDate.getMonth() + delta);
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        const year = calDate.getFullYear(), month = calDate.getMonth();
+        const label = document.getElementById("cal-month-label");
+        if (label) label.textContent = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+        const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let html = "<div></div>".repeat(firstDay);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const hasEvent = (state.data.plans || []).some(function (p) { return p.date.indexOf(iso) === 0; }) || (state.data.memories || []).some(function (m) { return m.date === iso; });
+          html += '<div class="py-2 rounded-xl ' + (hasEvent ? "bg-rose-500 text-white font-bold" : "bg-[#FAF6F2]") + '">' + d + '</div>';
+        }
+        const grid = document.getElementById("cal-grid");
+        if (grid) grid.innerHTML = html;
+      }
+
+      function bindEvents() {
+        const on = function (id, fn) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("click", fn);
+        };
+        on("tab-create", function () { setMode("create"); });
+        on("tab-join", function () { setMode("join"); });
+        on("role-yo", function () { selectRole("Pablo ❤️"); });
+        on("role-nuria", function () { selectRole("Nuria 🌸"); });
+        on("btn-enter", enterSpace);
+        on("btn-sync", function () { syncNow(true); });
+        on("btn-share", shareCode);
+        on("btn-logout", logout);
+        on("btn-see-plans", function () { switchTab("planes"); });
+        on("btn-add-note", addNote);
+        on("btn-toggle-mem", function () { toggleForm("memory-form"); });
+        on("btn-save-mem", addMemory);
+        on("btn-save-plan", addPlan);
+        on("btn-add-bucket", addBucket);
+        on("btn-prev-month", function () { changeMonth(-1); });
+        on("btn-next-month", function () { changeMonth(1); });
+
+        const noteInput = document.getElementById("note-input");
+        if (noteInput) {
+          noteInput.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              addNote();
+            }
+          });
+        }
+
+        const bucketInput = document.getElementById("bucket-input");
+        if (bucketInput) {
+          bucketInput.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              addBucket();
+            }
+          });
+        }
+
+        const photoInput = document.getElementById("photo-file");
+        if (photoInput) photoInput.addEventListener("change", handlePhotoUpload);
+
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tab = btn.getAttribute("data-tab");
+            if (tab) switchTab(tab);
+          });
+        });
+
+        document.addEventListener("click", function (ev) {
+          const target = ev.target && ev.target.closest ? ev.target : null;
+          if (!target) return;
+
+          const delNoteBtn = target.closest(".del-note");
+          if (delNoteBtn) {
+            deleteNote(Number(delNoteBtn.getAttribute("data-del-note")));
+            return;
+          }
+
+          const reactBtn = target.closest(".note-react");
+          if (reactBtn) {
+            cycleReaction(Number(reactBtn.getAttribute("data-note-id")));
+            return;
+          }
+
+          const delMemBtn = target.closest(".del-mem");
+          if (delMemBtn) {
+            deleteMemory(Number(delMemBtn.getAttribute("data-del-mem")));
+            return;
+          }
+
+          const delPlanBtn = target.closest(".del-plan");
+          if (delPlanBtn) {
+            deletePlan(Number(delPlanBtn.getAttribute("data-del-plan")));
+            return;
+          }
+
+          const delBucketBtn = target.closest(".del-bucket");
+          if (delBucketBtn) {
+            deleteBucket(Number(delBucketBtn.getAttribute("data-del-bucket")));
+            return;
+          }
+
+          const delPhotoBtn = target.closest(".del-photo");
+          if (delPhotoBtn) {
+            deletePhoto(Number(delPhotoBtn.getAttribute("data-del-photo")));
+            return;
+          }
+
+          const bucketLbl = target.closest(".bucket-item");
+          if (bucketLbl) {
+            toggleBucket(Number(bucketLbl.getAttribute("data-bucket-id")));
+          }
+        });
+      }
+
+      setInterval(updateCounters, 1000);
+      bindEvents();
+      selectRole(state.role);
+
+      try {
+        const urlCode = new URLSearchParams(window.location.search).get("code");
+        const codeInput = document.getElementById("input-code");
+        if (urlCode && codeInput) {
+          codeInput.value = urlCode;
+          setMode("join");
+        } else if (state.code && codeInput) {
+          codeInput.value = state.code;
+          enterSpace();
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
