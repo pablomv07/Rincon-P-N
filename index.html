@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F43F5E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nuestro Rincon" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Nuestro Rincon - Pablo & Nuria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #F43F5E;
+      --accent-dark: #E11D48;
+      --accent-soft: #FFE4E6;
+      --bg-page: #FAF6F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FAF6F2;
+      --text-main: #3D2C2E;
+      --text-muted: #7A6366;
+      --border-soft: #FFE4E6;
+    }
+    body.dark-mode {
+      --bg-page: #181214;
+      --bg-card: #241A1D;
+      --bg-subtle: #2F2226;
+      --text-main: #F8ECEE;
+      --text-muted: #C2A8AE;
+      --border-soft: #3D2B30;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+    .app-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+    .muted-text { color: var(--text-muted); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .polaroid {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      padding: 10px 10px 24px 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- PANTALLA DE ACCESO / CODIGO -->
+  <div id="setup-screen" class="min-h-screen flex flex-col justify-center px-6 max-w-md mx-auto">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full accent-soft-bg accent-text text-2xl mb-3">&#128140;</div>
+      <h1 class="text-4xl font-bold">Nuestro Rincon</h1>
+      <p class="text-sm muted-text mt-2">Un lugar intimo y sincronizado en tiempo real para guardar vuestra historia, planes, fotos y notitas desde ambos moviles.</p>
+    </div>
+
+    <div class="app-card rounded-3xl p-6 shadow-sm border space-y-5">
+      <div class="grid grid-cols-2 subtle-box p-1 rounded-2xl text-sm font-medium">
+        <button type="button" id="tab-create" class="py-2 rounded-xl app-card shadow-sm font-semibold">Crear espacio nuevo</button>
+        <button type="button" id="tab-join" class="py-2 rounded-xl muted-text">Tengo un codigo</button>
+      </div>
+
+      <div id="create-fields" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">Vuestros nombres</label>
+          <input id="input-names" type="text" value="Pablo & Nuria" class="w-full px-4 py-3 rounded-xl border subtle-box focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">Fecha en que empezo todo</label>
+          <input id="input-start-date" type="date" value="2025-06-14" class="w-full px-4 py-3 rounded-xl border subtle-box focus:outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">Quien esta usando este movil?</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="role-yo" class="py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-stone-900 font-semibold text-sm">Pablo &#10084;&#65039;</button>
+          <button type="button" id="role-nuria" class="py-3 rounded-xl border subtle-box font-semibold text-sm">Nuria &#127800;</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">Codigo de pareja (el mismo en ambos moviles)</label>
+        <input id="input-code" type="text" value="PABLO-NURIA-26" placeholder="Ej: PABLO-NURIA-26" class="w-full px-4 py-3 rounded-xl border subtle-box uppercase font-bold tracking-wider focus:outline-none" />
+      </div>
+
+      <p id="setup-error" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-xl text-center font-medium"></p>
+
+      <button type="button" id="btn-enter" class="w-full py-3.5 rounded-2xl accent-bg text-white font-semibold shadow-md transition cursor-pointer">
+        Entrar a Nuestro Rincon &#10024;
+      </button>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app-screen" class="hidden max-w-md mx-auto">
+    <header class="sticky top-0 z-20 px-4 py-3.5 flex items-center justify-between border-b app-card/95 backdrop-blur-md">
+      <div class="min-w-0">
+        <h1 id="header-names" class="text-2xl font-bold leading-none truncate">Pablo & Nuria</h1>
+        <p class="text-xs muted-text mt-1 flex items-center gap-1.5 flex-wrap">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span id="sync-label">Conectado</span> &middot; <span id="header-code">PABLO-NURIA-26</span> &middot; <span id="header-role">Pablo &#10084;&#65039;</span>
+        </p>
+      </div>
+      <div class="flex gap-1.5 shrink-0">
+        <button type="button" id="btn-sync" class="p-2 rounded-full app-card border accent-text shadow-sm text-xs" title="Sincronizar">&#128260;</button>
+        <button type="button" id="btn-theme-toggle" class="p-2 rounded-full app-card border shadow-sm text-xs" title="Modo oscuro">&#127769;</button>
+        <button type="button" id="btn-share" class="p-2 rounded-full app-card border accent-text shadow-sm text-xs" title="Compartir codigo">&#128228;</button>
+        <button type="button" id="btn-logout" class="p-2 rounded-full app-card border muted-text shadow-sm text-xs" title="Cambiar codigo">&#9881;&#65039;</button>
+      </div>
+    </header>
+
+    <!-- SUB-NAVEGACION SUPERIOR DE SECCIONES -->
+    <div class="px-4 pt-3 flex gap-1.5 overflow-x-auto text-xs font-semibold">
+      <button type="button" data-tab="inicio" id="top-inicio" class="top-tab px-3 py-1.5 rounded-full accent-bg text-white shrink-0">Inicio</button>
+      <button type="button" data-tab="recuerdos" id="top-recuerdos" class="top-tab px-3 py-1.5 rounded-full app-card border shrink-0">Recuerdos</button>
+      <button type="button" data-tab="planes" id="top-planes" class="top-tab px-3 py-1.5 rounded-full app-card border shrink-0">Planes</button>
+      <button type="button" data-tab="calendario" id="top-calendario" class="top-tab px-3 py-1.5 rounded-full app-card border shrink-0">Calendario</button>
+      <button type="button" data-tab="album" id="top-album" class="top-tab px-3 py-1.5 rounded-full app-card border shrink-0">Album</button>
+      <button type="button" data-tab="mas" id="top-mas" class="top-tab px-3 py-1.5 rounded-full app-card border shrink-0">Mas &#10024;</button>
+    </div>
+
+    <!-- TAB: INICIO -->
+    <main id="view-inicio" class="p-4 space-y-4">
+      <div id="hero-banner" class="bg-gradient-to-br from-rose-500 to-pink-600 text-white rounded-3xl p-5 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs uppercase tracking-widest opacity-85 font-semibold">Juntos desde el <span id="display-start-date">14 jun 2025</span></p>
+          <span id="streak-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">Racha: 0d</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="days-together" class="text-5xl font-bold serif">0</span>
+          <span class="text-lg opacity-90">dias de historia</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/20 text-center text-xs">
+          <div><span id="months-together" class="block text-lg font-bold">0</span>meses</div>
+          <div><span id="hours-together" class="block text-lg font-bold">0</span>horas</div>
+          <div><span id="seconds-together" class="block text-lg font-bold">0</span>segundos</div>
+        </div>
+      </div>
+
+      <!-- ESTADO DEL DIA + PIENSO EN TI -->
+      <div class="app-card rounded-3xl p-4 border shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">Estado del dia</span>
+          <button type="button" id="btn-ping-love" class="px-3 py-1 rounded-full accent-soft-bg accent-text text-xs font-bold">Pienso en ti &#128140;</button>
+        </div>
+        <div id="mood-selector" class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-mood="Enamoradisimos &#128525;" class="mood-btn px-2.5 py-1 rounded-full subtle-box border font-medium">Enamoradisimos &#128525;</button>
+          <button type="button" data-mood="Manta y peli &#127916;" class="mood-btn px-2.5 py-1 rounded-full subtle-box border font-medium">Manta y peli &#127916;</button>
+          <button type="button" data-mood="De paseo &#127774;" class="mood-btn px-2.5 py-1 rounded-full subtle-box border font-medium">De paseo &#127774;</button>
+          <button type="button" data-mood="Cansadillos &#128564;" class="mood-btn px-2.5 py-1 rounded-full subtle-box border font-medium">Cansadillos &#128564;</button>
+          <button type="button" data-mood="A tope &#9889;" class="mood-btn px-2.5 py-1 rounded-full subtle-box border font-medium">A tope &#9889;</button>
+        </div>
+        <div id="mood-status-box" class="subtle-box rounded-2xl p-3 text-xs space-y-1"></div>
+      </div>
+
+      <!-- PROXIMO PLAN -->
+      <div class="app-card rounded-3xl p-4 border shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">Proximo plan juntos</span>
+          <button type="button" id="btn-see-plans" class="text-xs muted-text underline">Ver todos</button>
+        </div>
+        <div id="next-plan-box">
+          <p class="text-sm muted-text">Sin proxima cita programada. Anade una en Planes!</p>
+        </div>
+      </div>
+
+      <!-- PREGUNTA DIARIA -->
+      <div class="app-card rounded-3xl p-4 border shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">Pregunta del dia</span>
+          <button type="button" id="btn-next-question" class="text-xs muted-text underline">Otra pregunta</button>
+        </div>
+        <p id="daily-question-text" class="text-sm font-semibold"></p>
+        <div class="flex gap-2">
+          <input id="daily-answer-input" type="text" placeholder="Tu respuesta..." class="flex-1 px-3 py-2 rounded-xl subtle-box border text-sm focus:outline-none" />
+          <button type="button" id="btn-save-answer" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-semibold">Guardar</button>
+        </div>
+        <div id="daily-answers-list" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- NOTITAS DE AMOR -->
+      <div class="app-card rounded-3xl p-4 border shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold">Notitas de amor</h2>
+          <button type="button" id="btn-sort-notes" class="text-xs muted-text underline">Recientes primero</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="note-input" type="text" placeholder="Escribe algo bonito para hoy..." class="flex-1 px-3.5 py-2.5 rounded-xl subtle-box border text-sm focus:outline-none" />
+          <button type="button" id="btn-add-note" class="px-4 py-2.5 rounded-xl accent-bg text-white text-sm font-semibold">Enviar</button>
+        </div>
+        <div id="notes-list" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+      </div>
+    </main>
+
+    <!-- TAB: RECUERDOS -->
+    <main id="view-recuerdos" class="hidden p-4 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-3xl font-bold">Nuestros Recuerdos</h2>
+        <button type="button" id="btn-toggle-mem" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-semibold">+ Anadir</button>
+      </div>
+
+      <div id="memory-form" class="hidden app-card p-4 rounded-2xl border space-y-3">
+        <input id="mem-edit-id" type="hidden" />
+        <input id="mem-title" type="text" placeholder="Titulo del recuerdo (ej: Primer viaje)" class="w-full px-3 py-2 rounded-xl subtle-box border text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="mem-date" type="date" class="px-3 py-2 rounded-xl subtle-box border text-sm" />
+          <input id="mem-place" type="text" placeholder="Lugar" class="px-3 py-2 rounded-xl subtle-box border text-sm" />
+        </div>
+        <textarea id="mem-story" rows="3" placeholder="Cuenta que paso ese dia..." class="w-full px-3 py-2 rounded-xl subtle-box border text-sm"></textarea>
+        <div class="flex gap-2">
+          <button type="button" id="btn-save-mem" class="flex-1 py-2.5 rounded-xl accent-bg text-white text-sm font-semibold">Guardar recuerdo</button>
+          <button type="button" id="btn-cancel-mem" class="px-4 py-2.5 rounded-xl subtle-box border text-sm">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="memories-list" class="space-y-3"></div>
+    </main>
+
+    <!-- TAB: PLANES, RULETA Y BUCKET LIST -->
+    <main id="view-planes" class="hidden p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-3xl font-bold">Planes y Deseos</h2>
+        <button type="button" id="btn-roulette" class="px-3 py-2 rounded-xl accent-soft-bg accent-text text-xs font-bold">Ruleta de citas &#127922;</button>
+      </div>
+
+      <div id="roulette-box" class="hidden app-card p-4 rounded-2xl border space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Idea sorpresa para hoy</p>
+        <p id="roulette-result" class="text-base font-bold"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="btn-roulette-again" class="px-3 py-1.5 rounded-xl subtle-box border text-xs font-semibold">Otra idea</button>
+          <button type="button" id="btn-roulette-to-bucket" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-semibold">Anadir a deseos</button>
+        </div>
+      </div>
+
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Nueva cita con cuenta atras</p>
+        <input id="plan-edit-id" type="hidden" />
+        <input id="plan-title" type="text" placeholder="Que vamos a hacer? (ej: Cena romantica)" class="w-full px-3 py-2 rounded-xl subtle-box border text-sm" />
+        <input id="plan-date" type="datetime-local" class="w-full px-3 py-2 rounded-xl subtle-box border text-sm" />
+        <div class="flex gap-2">
+          <button type="button" id="btn-save-plan" class="flex-1 py-2.5 rounded-xl accent-bg text-white text-sm font-semibold">Programar plan</button>
+          <button type="button" id="btn-cancel-plan" class="hidden px-3 py-2.5 rounded-xl subtle-box border text-sm">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="plans-list" class="space-y-2.5"></div>
+
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold uppercase tracking-wider muted-text">Lista de cosas por hacer juntos</p>
+          <button type="button" id="btn-filter-bucket" class="text-xs muted-text underline">Todos</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="bucket-input" type="text" placeholder="Ej: Ver auroras boreales..." class="flex-1 px-3 py-2 rounded-xl subtle-box border text-sm" />
+          <button type="button" id="btn-add-bucket" class="px-3.5 py-2 rounded-xl accent-bg text-white text-sm font-semibold">+</button>
+        </div>
+        <div id="bucket-list" class="space-y-2"></div>
+      </div>
+    </main>
+
+    <!-- TAB: CALENDARIO INTERACTIVO -->
+    <main id="view-calendario" class="hidden p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="cal-month-label" class="text-3xl font-bold capitalize">Calendario</h2>
+        <div class="flex gap-2">
+          <button type="button" id="btn-prev-month" class="px-3 py-1.5 rounded-xl app-card border text-sm">&#9664;</button>
+          <button type="button" id="btn-next-month" class="px-3 py-1.5 rounded-xl app-card border text-sm">&#9654;</button>
+        </div>
+      </div>
+      <div class="app-card p-4 rounded-3xl border shadow-sm">
+        <div class="grid grid-cols-7 text-center text-xs font-bold muted-text mb-2">
+          <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1 text-center text-sm"></div>
+      </div>
+      <div id="cal-day-detail" class="app-card p-4 rounded-2xl border space-y-2">
+        <p id="cal-selected-title" class="text-xs font-bold uppercase tracking-wider accent-text">Toca un dia para ver detalles</p>
+        <div id="cal-day-items" class="text-sm space-y-1.5"></div>
+      </div>
+    </main>
+
+    <!-- TAB: ALBUM POLAROID + VISOR -->
+    <main id="view-album" class="hidden p-4 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-3xl font-bold">Album Polaroid</h2>
+        <label class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-semibold cursor-pointer">
+          + Subir foto
+          <input id="photo-file" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+      <div id="album-grid" class="grid grid-cols-2 gap-4"></div>
+
+      <div id="photo-modal" class="hidden fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4">
+        <div class="app-card max-w-sm w-full rounded-3xl p-4 space-y-3 border">
+          <div class="flex justify-between items-center">
+            <span id="modal-photo-date" class="text-xs muted-text"></span>
+            <button type="button" id="btn-close-photo" class="px-2.5 py-1 rounded-full subtle-box text-xs font-bold">Cerrar &#10005;</button>
+          </div>
+          <img id="modal-photo-img" src="" class="w-full max-h-80 object-contain rounded-2xl subtle-box" />
+          <p id="modal-photo-caption" class="text-sm font-semibold text-center"></p>
+          <p id="modal-photo-author" class="text-xs muted-text text-center"></p>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB: MAS (CAPSULA, CANCION/SERIE, FRASES, SITIOS, HUCHA, COLORES Y COPIA) -->
+    <main id="view-mas" class="hidden p-4 space-y-4">
+      <h2 class="text-3xl font-bold">Mas de Nuestro Rincon</h2>
+
+      <!-- COLOR Y AJUSTES -->
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Color principal y copia de seguridad</p>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" data-theme="rose" class="theme-swatch px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500 text-white">Rosa</button>
+          <button type="button" data-theme="coral" class="theme-swatch px-3 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white">Coral</button>
+          <button type="button" data-theme="lavender" class="theme-swatch px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-500 text-white">Lavanda</button>
+          <button type="button" data-theme="sage" class="theme-swatch px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white">Salvia</button>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="btn-export-json" class="flex-1 py-2 rounded-xl subtle-box border text-xs font-semibold">Descargar copia (.json)</button>
+          <label class="flex-1 py-2 rounded-xl subtle-box border text-xs font-semibold text-center cursor-pointer">
+            Restaurar copia
+            <input id="import-json-file" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- CANCION / SERIE / PELI -->
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Nuestra cancion, serie o peli</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="fav-song" type="text" placeholder="Cancion del momento" class="px-3 py-2 rounded-xl subtle-box border text-xs" />
+          <input id="fav-show" type="text" placeholder="Serie o peli juntos" class="px-3 py-2 rounded-xl subtle-box border text-xs" />
+        </div>
+        <button type="button" id="btn-save-favs" class="w-full py-2 rounded-xl accent-bg text-white text-xs font-semibold">Guardar favoritos</button>
+        <div id="favs-display" class="text-xs subtle-box p-3 rounded-xl space-y-1"></div>
+      </div>
+
+      <!-- HUCHA DE AHORRO -->
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <div class="flex justify-between items-center">
+          <p class="text-xs font-bold uppercase tracking-wider accent-text">Hucha de ahorro juntos</p>
+          <span id="piggy-summary" class="text-xs font-bold">0 / 500 EUR</span>
+        </div>
+        <div class="w-full h-3 rounded-full subtle-box overflow-hidden border">
+          <div id="piggy-bar" class="h-full accent-bg transition-all" style="width:0%"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="piggy-goal-input" type="number" placeholder="Meta EUR" class="px-2.5 py-2 rounded-xl subtle-box border text-xs" />
+          <input id="piggy-add-input" type="number" placeholder="+ Ahorro EUR" class="px-2.5 py-2 rounded-xl subtle-box border text-xs" />
+          <button type="button" id="btn-save-piggy" class="py-2 rounded-xl accent-bg text-white text-xs font-semibold">Actualizar</button>
+        </div>
+      </div>
+
+      <!-- CAPSULA DEL TIEMPO -->
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Capsula del tiempo</p>
+        <input id="capsule-title" type="text" placeholder="Titulo de la carta" class="w-full px-3 py-2 rounded-xl subtle-box border text-xs" />
+        <div class="flex gap-2">
+          <input id="capsule-date" type="date" class="px-3 py-2 rounded-xl subtle-box border text-xs" />
+          <input id="capsule-msg" type="text" placeholder="Mensaje para abrir en esa fecha..." class="flex-1 px-3 py-2 rounded-xl subtle-box border text-xs" />
+        </div>
+        <button type="button" id="btn-add-capsule" class="w-full py-2 rounded-xl accent-bg text-white text-xs font-semibold">Guardar en capsula</button>
+        <div id="capsule-list" class="space-y-2"></div>
+      </div>
+
+      <!-- FRASES GRACIOSAS -->
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Frases y anecdotas graciosas</p>
+        <div class="flex gap-2">
+          <input id="quote-input" type="text" placeholder="Que hemos dicho o hecho hoy?" class="flex-1 px-3 py-2 rounded-xl subtle-box border text-xs" />
+          <button type="button" id="btn-add-quote" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-semibold">+</button>
+        </div>
+        <div id="quotes-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- SITIOS POR PROBAR -->
+      <div class="app-card p-4 rounded-2xl border space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider accent-text">Sitios pendientes por probar</p>
+        <div class="flex gap-2">
+          <input id="spot-input" type="text" placeholder="Restaurante, playa, mirador..." class="flex-1 px-3 py-2 rounded-xl subtle-box border text-xs" />
+          <button type="button" id="btn-add-spot" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-semibold">+</button>
+        </div>
+        <div id="spots-list" class="space-y-1.5"></div>
+      </div>
+    </main>
+
+    <!-- BARRA DE NAVEGACION INFERIOR -->
+    <nav class="fixed bottom-0 inset-x-0 app-card/95 backdrop-blur-md border-t max-w-md mx-auto grid grid-cols-5 py-2 text-[11px] font-medium muted-text">
+      <button type="button" data-tab="inicio" id="nav-inicio" class="nav-btn flex flex-col items-center gap-0.5 accent-text font-bold"><span>&#127968;</span>Inicio</button>
+      <button type="button" data-tab="recuerdos" id="nav-recuerdos" class="nav-btn flex flex-col items-center gap-0.5"><span>&#128214;</span>Recuerdos</button>
+      <button type="button" data-tab="planes" id="nav-planes" class="nav-btn flex flex-col items-center gap-0.5"><span>&#10024;</span>Planes</button>
+      <button type="button" data-tab="calendario" id="nav-calendario" class="nav-btn flex flex-col items-center gap-0.5"><span>&#128197;</span>Calendario</button>
+      <button type="button" data-tab="album" id="nav-album" class="nav-btn flex flex-col items-center gap-0.5"><span>&#128248;</span>Album</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var FIREBASE_DB_URL = "https://el-rincon-cd5ca-default-rtdb.europe-west1.firebasedatabase.app";
+      var ROLE_PABLO = "Pablo &#10084;&#65039;";
+      var ROLE_NURIA = "Nuria &#55356;&#57144;";
+      var memStore = {};
+      var memCode = "";
+      var memRole = ROLE_PABLO;
+
+      var QUESTIONS = [
+        "Cual ha sido tu momento favorito con nosotros esta semana?",
+        "Si pudieramos teletransportarnos ahora mismo, a donde irias?",
+        "Que es lo que mas te gusta de como somos juntos?",
+        "Cual seria tu cita casera perfecta este fin de semana?",
+        "Que cancion te recuerda a nosotros nada mas escucharla?"
+      ];
+
+      var ROULETTE_IDEAS = [
+        "Noche de pelis con palomitas y mantas sin moviles",
+        "Hacer una cena tematica juntos (pizza casera, tacos o sushi)",
+        "Paseo al atardecer con un helado o cafe para llevar",
+        "Sesion de fotos casera estilo Polaroid con outfits divertidos",
+        "Juego de mesa o cartas con apuesta de un masaje",
+        "Mirar fotos antiguas de cuando empezamos y contar anecdotas"
+      ];
+
+      var THEMES = {
+        rose: { accent: "#F43F5E", soft: "#FFE4E6" },
+        coral: { accent: "#F97316", soft: "#FFEDD5" },
+        lavender: { accent: "#9333EA", soft: "#F3E8FF" },
+        sage: { accent: "#059669", soft: "#D1FAE5" }
+      };
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function readPref(key, fallback) {
+        try {
+          var v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          if (key === "nr_code") return memCode;
+          if (key === "nr_role") return memRole;
+          return memStore[key] || fallback;
+        }
+      }
+
+      function writePref(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          if (key === "nr_code") memCode = val;
+          else if (key === "nr_role") memRole = val;
+          else memStore[key] = val;
+        }
+      }
+
+      function removePref(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          if (key === "nr_code") memCode = "";
+          delete memStore[key];
+        }
+      }
+
+      var state = {
+        mode: "create",
+        role: readPref("nr_role", ROLE_PABLO),
+        code: readPref("nr_code", ""),
+        sortNotesDesc: true,
+        bucketFilter: "all",
+        questionIdx: 0,
+        lastRouletteIdea: "",
+        selectedCalDate: "",
+        data: {
+          names: "Pablo & Nuria",
+          startDate: "2025-06-14",
+          updatedAt: 0,
+          notes: [],
+          memories: [],
+          plans: [],
+          bucket: [],
+          photos: [],
+          moods: {},
+          lastPing: null,
+          dailyAnswers: {},
+          favorites: { song: "", show: "" },
+          piggy: { goal: 500, saved: 0 },
+          capsules: [],
+          quotes: [],
+          spots: [],
+          theme: "rose",
+          darkMode: false
+        }
+      };
+
+      var calDate = new Date();
+      var syncTimer = null;
+
+      function applyAppearance() {
+        var d = state.data || {};
+        var t = THEMES[d.theme] || THEMES.rose;
+        document.documentElement.style.setProperty("--accent", t.accent);
+        document.documentElement.style.setProperty("--accent-soft", t.soft);
+        document.body.classList.toggle("dark-mode", Boolean(d.darkMode));
+        var themeBtn = document.getElementById("btn-theme-toggle");
+        if (themeBtn) themeBtn.innerHTML = d.darkMode ? "&#9728;&#65039;" : "&#127769;";
+      }
+
+      function setSyncStatus(status) {
+        var dot = document.getElementById("sync-dot");
+        var label = document.getElementById("sync-label");
+        if (!dot || !label) return;
+        if (status === "ok") {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+          label.textContent = "Sincronizado";
+        } else if (status === "syncing") {
+          dot.className = "w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block";
+          label.textContent = "Sincronizando...";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-amber-400 inline-block";
+          label.textContent = "Sin conexion";
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        var tabCreate = document.getElementById("tab-create");
+        var tabJoin = document.getElementById("tab-join");
+        var createFields = document.getElementById("create-fields");
+        var errEl = document.getElementById("setup-error");
+        if (tabCreate) tabCreate.className = mode === "create" ? "py-2 rounded-xl app-card shadow-sm font-semibold" : "py-2 rounded-xl muted-text";
+        if (tabJoin) tabJoin.className = mode === "join" ? "py-2 rounded-xl app-card shadow-sm font-semibold" : "py-2 rounded-xl muted-text";
+        if (createFields) createFields.style.display = mode === "create" ? "block" : "none";
+        if (errEl) errEl.classList.add("hidden");
+      }
+
+      function selectRole(role) {
+        state.role = role;
+        writePref("nr_role", role);
+        var rYo = document.getElementById("role-yo");
+        var rNuria = document.getElementById("role-nuria");
+        if (rYo) rYo.className = role === ROLE_PABLO ? "py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-stone-900 font-semibold text-sm" : "py-3 rounded-xl border subtle-box font-semibold text-sm";
+        if (rNuria) rNuria.className = role === ROLE_NURIA ? "py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-stone-900 font-semibold text-sm" : "py-3 rounded-xl border subtle-box font-semibold text-sm";
+      }
+
+      function sanitizeCode(raw) {
+        return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9-_]/g, "");
+      }
+
+      function normalizeData(raw) {
+        var d = raw && typeof raw === "object" ? raw : {};
+        return {
+          names: d.names || "Pablo & Nuria",
+          startDate: d.startDate || "2025-06-14",
+          updatedAt: Number(d.updatedAt) || 0,
+          notes: Array.isArray(d.notes) ? d.notes : [],
+          memories: Array.isArray(d.memories) ? d.memories : [],
+          plans: Array.isArray(d.plans) ? d.plans : [],
+          bucket: Array.isArray(d.bucket) ? d.bucket : [],
+          photos: Array.isArray(d.photos) ? d.photos : [],
+          moods: d.moods && typeof d.moods === "object" ? d.moods : {},
+          lastPing: d.lastPing && typeof d.lastPing === "object" ? d.lastPing : null,
+          dailyAnswers: d.dailyAnswers && typeof d.dailyAnswers === "object" ? d.dailyAnswers : {},
+          favorites: d.favorites && typeof d.favorites === "object" ? d.favorites : { song: "", show: "" },
+          piggy: d.piggy && typeof d.piggy === "object" ? { goal: Number(d.piggy.goal) || 500, saved: Number(d.piggy.saved) || 0 } : { goal: 500, saved: 0 },
+          capsules: Array.isArray(d.capsules) ? d.capsules : [],
+          quotes: Array.isArray(d.quotes) ? d.quotes : [],
+          spots: Array.isArray(d.spots) ? d.spots : [],
+          theme: d.theme || "rose",
+          darkMode: Boolean(d.darkMode)
+        };
+      }
+
+      function enterSpace() {
+        var btn = document.getElementById("btn-enter");
+        var errEl = document.getElementById("setup-error");
+        var codeInput = document.getElementById("input-code");
+        if (errEl) errEl.classList.add("hidden");
+
+        var code = sanitizeCode(codeInput ? codeInput.value : "PABLO-NURIA-26");
+        if (!code) {
+          if (errEl) {
+            errEl.textContent = "Escribe un codigo de pareja valido (ej: PABLO-NURIA-26).";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+
+        if (btn) btn.textContent = "Entrando...";
+        state.code = code;
+        writePref("nr_code", code);
+        writePref("nr_role", state.role);
+
+        var namesEl = document.getElementById("input-names");
+        var startEl = document.getElementById("input-start-date");
+
+        var savedLocal = readPref("nr_data_" + code, "");
+        if (savedLocal) {
+          try {
+            state.data = normalizeData(JSON.parse(savedLocal));
+          } catch (e) {}
+        } else {
+          state.data = normalizeData({
+            names: (namesEl && namesEl.value.trim()) || "Pablo & Nuria",
+            startDate: (startEl && startEl.value) || "2025-06-14",
+            updatedAt: Date.now(),
+            notes: [{ id: Date.now(), author: state.role, text: "Bienvenidos a nuestro rincon!", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), reaction: "&#10084;&#65039;" }],
+            memories: [],
+            plans: [],
+            bucket: [{ id: 1, text: "Escapada de fin de semana juntos", done: false }],
+            photos: []
+          });
+          saveLocal();
+        }
+
+        openApp();
+        pullFromFirebase(true);
+        if (syncTimer) clearInterval(syncTimer);
+        syncTimer = setInterval(function () { pullFromFirebase(false); }, 3500);
+      }
+
+      function getSpaceEndpoint() {
+        return FIREBASE_DB_URL + "/spaces/" + encodeURIComponent(state.code) + ".json";
+      }
+
+      function pullFromFirebase(isFirstLoad) {
+        if (!state.code || typeof window.fetch !== "function") return;
+        window.fetch(getSpaceEndpoint(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (remote) {
+            if (remote && typeof remote === "object" && remote.names) {
+              var normalized = normalizeData(remote);
+              if (normalized.updatedAt >= (state.data.updatedAt || 0) || isFirstLoad) {
+                state.data = normalized;
+                saveLocal();
+                renderAll();
+              }
+            } else if (remote === null && isFirstLoad) {
+              pushToFirebase();
+            }
+            setSyncStatus("ok");
+          })
+          .catch(function () {
+            setSyncStatus("offline");
+          });
+      }
+
+      function pushToFirebase() {
+        if (!state.code || typeof window.fetch !== "function") return;
+        setSyncStatus("syncing");
+        window.fetch(getSpaceEndpoint(), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.data)
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            setSyncStatus("ok");
+          })
+          .catch(function () {
+            setSyncStatus("offline");
+          });
+      }
+
+      function syncNow(manual) {
+        if (manual) setSyncStatus("syncing");
+        pullFromFirebase(false);
+      }
+
+      function saveLocal() {
+        writePref("nr_data_" + state.code, JSON.stringify(state.data));
+      }
+
+      function persist() {
+        state.data.updatedAt = Date.now();
+        saveLocal();
+        renderAll();
+        pushToFirebase();
+      }
+
+      function openApp() {
+        var setup = document.getElementById("setup-screen");
+        var app = document.getElementById("app-screen");
+        var hCode = document.getElementById("header-code");
+        var hRole = document.getElementById("header-role");
+        if (setup) setup.classList.add("hidden");
+        if (app) app.classList.remove("hidden");
+        if (hCode) hCode.textContent = state.code;
+        if (hRole) hRole.textContent = state.role;
+        renderAll();
+      }
+
+      function logout() {
+        removePref("nr_code");
+        if (syncTimer) clearInterval(syncTimer);
+        var setup = document.getElementById("setup-screen");
+        var app = document.getElementById("app-screen");
+        var btn = document.getElementById("btn-enter");
+        if (app) app.classList.add("hidden");
+        if (setup) setup.classList.remove("hidden");
+        if (btn) btn.textContent = "Entrar a Nuestro Rincon &#10024;";
+      }
+
+      function shareCode() {
+        var baseUrl = window.location.href.split("?")[0];
+        var url = baseUrl + "?code=" + encodeURIComponent(state.code);
+        var text = "Entra a Nuestro Rincon con nuestro codigo: " + state.code + " -> " + url;
+        if (navigator.share) {
+          navigator.share({ title: "Nuestro Rincon", text: text, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            window.alert("Enlace y codigo copiados! Enviaselo a Nuria: " + state.code);
+          }).catch(function () {
+            window.prompt("Copia este enlace y enviaselo a Nuria:", url);
+          });
+        } else {
+          window.prompt("Copia este enlace y enviaselo a Nuria:", url);
+        }
+      }
+
+      function switchTab(tab) {
+        ["inicio", "recuerdos", "planes", "calendario", "album", "mas"].forEach(function (t) {
+          var view = document.getElementById("view-" + t);
+          if (view) view.classList.toggle("hidden", t !== tab);
+          var topBtn = document.getElementById("top-" + t);
+          if (topBtn) {
+            topBtn.className = t === tab
+              ? "top-tab px-3 py-1.5 rounded-full accent-bg text-white shrink-0"
+              : "top-tab px-3 py-1.5 rounded-full app-card border shrink-0";
+          }
+          var nav = document.getElementById("nav-" + t);
+          if (nav) {
+            nav.className = t === tab
+              ? "nav-btn flex flex-col items-center gap-0.5 accent-text font-bold"
+              : "nav-btn flex flex-col items-center gap-0.5";
+          }
+        });
+        if (tab === "calendario") renderCalendar();
+        if (tab === "mas") renderExtras();
+      }
+
+      function setMood(moodText) {
+        state.data.moods = state.data.moods || {};
+        state.data.moods[state.role] = moodText;
+        persist();
+      }
+
+      function sendLovePing() {
+        state.data.lastPing = {
+          from: state.role,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        persist();
+      }
+
+      function saveDailyAnswer() {
+        var inp = document.getElementById("daily-answer-input");
+        if (!inp || !inp.value.trim()) return;
+        var q = QUESTIONS[state.questionIdx % QUESTIONS.length];
+        state.data.dailyAnswers = state.data.dailyAnswers || {};
+        state.data.dailyAnswers[q] = state.data.dailyAnswers[q] || {};
+        state.data.dailyAnswers[q][state.role] = inp.value.trim();
+        inp.value = "";
+        persist();
+      }
+
+      function addNote() {
+        var input = document.getElementById("note-input");
+        if (!input || !input.value.trim()) return;
+        state.data.notes = state.data.notes || [];
+        state.data.notes.unshift({
+          id: Date.now(),
+          author: state.role,
+          text: input.value.trim(),
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          reaction: "&#10084;&#65039;"
+        });
+        input.value = "";
+        persist();
+      }
+
+      function cycleReaction(id) {
+        var icons = ["&#10084;&#65039;", "&#55357;&#56856;", "&#55358;&#57057;", "&#10024;"];
+        var note = (state.data.notes || []).find(function (n) { return n.id === id; });
+        if (note) {
+          note.reaction = icons[(icons.indexOf(note.reaction || "&#10084;&#65039;") + 1) % icons.length];
+          persist();
+        }
+      }
+
+      function deleteNote(id) {
+        state.data.notes = (state.data.notes || []).filter(function (n) { return n.id !== id; });
+        persist();
+      }
+
+      function openMemoryForm(mem) {
+        var form = document.getElementById("memory-form");
+        if (!form) return;
+        form.classList.remove("hidden");
+        document.getElementById("mem-edit-id").value = mem ? String(mem.id) : "";
+        document.getElementById("mem-title").value = mem ? mem.title : "";
+        document.getElementById("mem-date").value = mem ? (mem.date || "") : "";
+        document.getElementById("mem-place").value = mem ? (mem.place || "") : "";
+        document.getElementById("mem-story").value = mem ? (mem.story || "") : "";
+      }
+
+      function closeMemoryForm() {
+        var form = document.getElementById("memory-form");
+        if (form) form.classList.add("hidden");
+        document.getElementById("mem-edit-id").value = "";
+      }
+
+      function saveMemory() {
+        var idVal = document.getElementById("mem-edit-id").value;
+        var title = document.getElementById("mem-title").value.trim();
+        if (!title) return;
+        var date = document.getElementById("mem-date").value;
+        var place = document.getElementById("mem-place").value.trim();
+        var story = document.getElementById("mem-story").value.trim();
+        state.data.memories = state.data.memories || [];
+
+        if (idVal) {
+          var existing = state.data.memories.find(function (m) { return String(m.id) === idVal; });
+          if (existing) {
+            existing.title = title;
+            existing.date = date;
+            existing.place = place;
+            existing.story = story;
+          }
+        } else {
+          state.data.memories.unshift({
+            id: Date.now(),
+            title: title,
+            date: date,
+            place: place,
+            story: story,
+            author: state.role
+          });
+        }
+        closeMemoryForm();
+        persist();
+      }
+
+      function deleteMemory(id) {
+        state.data.memories = (state.data.memories || []).filter(function (m) { return m.id !== id; });
+        persist();
+      }
+
+      function startEditPlan(plan) {
+        document.getElementById("plan-edit-id").value = String(plan.id);
+        document.getElementById("plan-title").value = plan.title;
+        document.getElementById("plan-date").value = plan.date;
+        document.getElementById("btn-save-plan").textContent = "Guardar cambios";
+        document.getElementById("btn-cancel-plan").classList.remove("hidden");
+      }
+
+      function resetPlanForm() {
+        document.getElementById("plan-edit-id").value = "";
+        document.getElementById("plan-title").value = "";
+        document.getElementById("plan-date").value = "";
+        document.getElementById("btn-save-plan").textContent = "Programar plan";
+        document.getElementById("btn-cancel-plan").classList.add("hidden");
+      }
+
+      function savePlan() {
+        var idVal = document.getElementById("plan-edit-id").value;
+        var title = document.getElementById("plan-title").value.trim();
+        var date = document.getElementById("plan-date").value;
+        if (!title || !date) return;
+        state.data.plans = state.data.plans || [];
+
+        if (idVal) {
+          var p = state.data.plans.find(function (item) { return String(item.id) === idVal; });
+          if (p) {
+            p.title = title;
+            p.date = date;
+          }
+        } else {
+          state.data.plans.push({ id: Date.now(), title: title, date: date });
+        }
+        state.data.plans.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+        resetPlanForm();
+        persist();
+      }
+
+      function deletePlan(id) {
+        state.data.plans = (state.data.plans || []).filter(function (p) { return p.id !== id; });
+        persist();
+      }
+
+      function spinRoulette() {
+        var choice = ROULETTE_IDEAS[Math.floor(Math.random() * ROULETTE_IDEAS.length)];
+        state.lastRouletteIdea = choice;
+        var box = document.getElementById("roulette-box");
+        var res = document.getElementById("roulette-result");
+        if (box) box.classList.remove("hidden");
+        if (res) res.textContent = choice;
+      }
+
+      function addRouletteToBucket() {
+        if (!state.lastRouletteIdea) return;
+        state.data.bucket = state.data.bucket || [];
+        state.data.bucket.push({ id: Date.now(), text: state.lastRouletteIdea, done: false });
+        persist();
+      }
+
+      function addBucket() {
+        var input = document.getElementById("bucket-input");
+        if (!input || !input.value.trim()) return;
+        state.data.bucket = state.data.bucket || [];
+        state.data.bucket.push({ id: Date.now(), text: input.value.trim(), done: false });
+        input.value = "";
+        persist();
+      }
+
+      function toggleBucket(id) {
+        var item = (state.data.bucket || []).find(function (b) { return b.id === id; });
+        if (item) {
+          item.done = !item.done;
+          persist();
+        }
+      }
+
+      function deleteBucket(id) {
+        state.data.bucket = (state.data.bucket || []).filter(function (b) { return b.id !== id; });
+        persist();
+      }
+
+      function handlePhotoUpload(e) {
+        var file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+        var caption = window.prompt("Escribe una leyenda bonita para esta foto:") || "Nosotros";
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement("canvas");
+            var maxW = 480;
+            var scale = maxW / (img.width || maxW);
+            canvas.width = maxW;
+            canvas.height = (img.height || maxW) * scale;
+            var ctx = canvas.getContext("2d");
+            if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            state.data.photos = state.data.photos || [];
+            state.data.photos.unshift({
+              id: Date.now(),
+              src: canvas.toDataURL("image/jpeg", 0.6),
+              caption: caption,
+              author: state.role,
+              date: new Date().toLocaleDateString("es-ES")
+            });
+            persist();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function deletePhoto(id) {
+        state.data.photos = (state.data.photos || []).filter(function (ph) { return ph.id !== id; });
+        persist();
+      }
+
+      function openPhotoModal(id) {
+        var ph = (state.data.photos || []).find(function (item) { return item.id === id; });
+        if (!ph) return;
+        document.getElementById("modal-photo-img").src = ph.src;
+        document.getElementById("modal-photo-caption").textContent = ph.caption || "";
+        document.getElementById("modal-photo-date").textContent = ph.date || "";
+        document.getElementById("modal-photo-author").textContent = ph.author ? ("Subida por " + ph.author) : "";
+        document.getElementById("photo-modal").classList.remove("hidden");
+      }
+
+      function computeStreak() {
+        var count = (state.data.notes || []).length + Object.keys(state.data.dailyAnswers || {}).length;
+        return Math.min(365, count);
+      }
+
+      function updateCounters() {
+        var startStr = state.data.startDate || "2025-06-14";
+        var start = new Date(startStr + "T00:00:00");
+        var now = new Date();
+        var diff = Math.max(0, now - start);
+        var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        var dEl = document.getElementById("days-together");
+        var mEl = document.getElementById("months-together");
+        var hEl = document.getElementById("hours-together");
+        var sEl = document.getElementById("seconds-together");
+        var dispEl = document.getElementById("display-start-date");
+        var streakEl = document.getElementById("streak-badge");
+        if (dEl) dEl.textContent = days;
+        if (mEl) mEl.textContent = Math.floor(days / 30.44);
+        if (hEl) hEl.textContent = Math.floor(diff / (1000 * 60 * 60)).toLocaleString("es-ES");
+        if (sEl) sEl.textContent = Math.floor(diff / 1000).toLocaleString("es-ES");
+        if (dispEl && !isNaN(start.getTime())) {
+          dispEl.textContent = start.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+        }
+        if (streakEl) streakEl.textContent = "Aportes: " + computeStreak();
+      }
+
+      function renderInicioExtras() {
+        var moods = state.data.moods || {};
+        var ping = state.data.lastPing;
+        var moodBox = document.getElementById("mood-status-box");
+        if (moodBox) {
+          var pabloMood = moods[ROLE_PABLO] || "Sin estado aun";
+          var nuriaMood = moods[ROLE_NURIA] || "Sin estado aun";
+          var pingHtml = ping
+            ? '<p class="accent-text font-semibold pt-1">Ultimo "Pienso en ti": ' + esc(ping.from) + ' a las ' + esc(ping.time) + '</p>'
+            : "";
+          moodBox.innerHTML =
+            '<p><strong>Pablo:</strong> ' + esc(pabloMood) + '</p>' +
+            '<p><strong>Nuria:</strong> ' + esc(nuriaMood) + '</p>' +
+            pingHtml;
+        }
+
+        var q = QUESTIONS[state.questionIdx % QUESTIONS.length];
+        var qText = document.getElementById("daily-question-text");
+        if (qText) qText.textContent = q;
+        var ansObj = (state.data.dailyAnswers && state.data.dailyAnswers[q]) || {};
+        var ansList = document.getElementById("daily-answers-list");
+        if (ansList) {
+          var entries = Object.keys(ansObj);
+          ansList.innerHTML = entries.length
+            ? entries.map(function (who) {
+                return '<div class="subtle-box px-3 py-1.5 rounded-xl"><strong>' + esc(who) + ':</strong> ' + esc(ansObj[who]) + '</div>';
+              }).join("")
+            : '<p class="muted-text">Aun no habeis respondido esta pregunta.</p>';
+        }
+      }
+
+      function renderExtras() {
+        var favs = state.data.favorites || {};
+        var songInp = document.getElementById("fav-song");
+        var showInp = document.getElementById("fav-show");
+        if (songInp && document.activeElement !== songInp) songInp.value = favs.song || "";
+        if (showInp && document.activeElement !== showInp) showInp.value = favs.show || "";
+        var favDisp = document.getElementById("favs-display");
+        if (favDisp) {
+          favDisp.innerHTML =
+            '<p><strong>Cancion:</strong> ' + esc(favs.song || "Sin definir") + '</p>' +
+            '<p><strong>Serie / Peli:</strong> ' + esc(favs.show || "Sin definir") + '</p>';
+        }
+
+        var piggy = state.data.piggy || { goal: 500, saved: 0 };
+        var pct = Math.max(0, Math.min(100, Math.round(((Number(piggy.saved) || 0) / Math.max(1, Number(piggy.goal) || 500)) * 100)));
+        var bar = document.getElementById("piggy-bar");
+        var sum = document.getElementById("piggy-summary");
+        if (bar) bar.style.width = pct + "%";
+        if (sum) sum.textContent = (Number(piggy.saved) || 0) + " / " + (Number(piggy.goal) || 500) + " EUR (" + pct + "%)";
+
+        var todayIso = new Date().toISOString().slice(0, 10);
+        var capsules = state.data.capsules || [];
+        var capList = document.getElementById("capsule-list");
+        if (capList) {
+          capList.innerHTML = capsules.length ? capsules.map(function (c) {
+            var unlocked = !c.unlockDate || todayIso >= c.unlockDate;
+            return '<div class="subtle-box p-3 rounded-xl flex justify-between items-start gap-2"><div class="text-xs"><p class="font-bold">' + esc(c.title) + ' <span class="muted-text font-normal">(' + esc(c.unlockDate || "Abierta") + ')</span></p><p class="mt-1">' + (unlocked ? esc(c.message) : "Bloqueada hasta el " + esc(c.unlockDate)) + '</p></div><button type="button" data-del-cap="' + c.id + '" class="del-cap text-xs muted-text px-1">&#10005;</button></div>';
+          }).join("") : '<p class="text-xs muted-text">Sin cartas guardadas en la capsula.</p>';
+        }
+
+        var quotes = state.data.quotes || [];
+        var qList = document.getElementById("quotes-list");
+        if (qList) {
+          qList.innerHTML = quotes.map(function (qt) {
+            return '<div class="subtle-box px-3 py-2 rounded-xl flex justify-between items-center gap-2 text-xs"><span>"' + esc(qt.text) + '" <span class="muted-text">- ' + esc(qt.author || "") + '</span></span><button type="button" data-del-quote="' + qt.id + '" class="del-quote muted-text px-1">&#10005;</button></div>';
+          }).join("");
+        }
+
+        var spots = state.data.spots || [];
+        var sList = document.getElementById("spots-list");
+        if (sList) {
+          sList.innerHTML = spots.map(function (sp) {
+            return '<div class="subtle-box px-3 py-2 rounded-xl flex justify-between items-center gap-2 text-xs"><label data-spot-id="' + sp.id + '" class="spot-item flex items-center gap-2 cursor-pointer flex-1"><input type="checkbox" ' + (sp.visited ? "checked" : "") + ' class="pointer-events-none" /><span class="' + (sp.visited ? "line-through muted-text" : "") + '">' + esc(sp.name) + '</span></label><button type="button" data-del-spot="' + sp.id + '" class="del-spot muted-text px-1">&#10005;</button></div>';
+          }).join("");
+        }
+      }
+
+      function renderAll() {
+        applyAppearance();
+        var hNames = document.getElementById("header-names");
+        if (hNames) hNames.textContent = state.data.names || "Pablo & Nuria";
+        updateCounters();
+        renderInicioExtras();
+
+        var plans = state.data.plans || [];
+        var upcoming = plans.find(function (p) { return new Date(p.date) > new Date(); });
+        var nextBox = document.getElementById("next-plan-box");
+        if (nextBox) {
+          if (upcoming) {
+            var diffDays = Math.ceil((new Date(upcoming.date) - new Date()) / (1000 * 60 * 60 * 24));
+            nextBox.innerHTML = '<div class="flex justify-between items-center"><div><p class="font-bold text-base">' + esc(upcoming.title) + '</p><p class="text-xs muted-text">' + esc(new Date(upcoming.date).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })) + '</p></div><span class="px-3 py-1 rounded-full accent-soft-bg accent-text font-bold text-xs">En ' + diffDays + ' dias</span></div>';
+          } else {
+            nextBox.innerHTML = '<p class="text-sm muted-text">Sin proxima cita programada. Anade una en Planes!</p>';
+          }
+        }
+
+        var notes = (state.data.notes || []).slice();
+        if (!state.sortNotesDesc) notes.reverse();
+        var sortBtn = document.getElementById("btn-sort-notes");
+        if (sortBtn) sortBtn.textContent = state.sortNotesDesc ? "Recientes primero" : "Antiguas primero";
+
+        var notesList = document.getElementById("notes-list");
+        if (notesList) {
+          notesList.innerHTML = notes.map(function (n) {
+            return '<div class="p-3 rounded-2xl subtle-box flex justify-between items-start gap-2"><div class="min-w-0 flex-1"><p class="text-[11px] font-bold accent-text">' + esc(n.author) + ' &middot; <span class="muted-text font-normal">' + esc(n.time) + '</span></p><p class="text-sm mt-0.5 break-words">' + esc(n.text) + '</p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-note-id="' + n.id + '" class="note-react text-base app-card px-2 py-0.5 rounded-full shadow-sm">' + esc(n.reaction || "&#10084;&#65039;") + '</button><button type="button" data-del-note="' + n.id + '" class="del-note text-xs muted-text px-1.5 py-0.5" title="Borrar">&#10005;</button></div></div>';
+          }).join("");
+        }
+
+        var memories = state.data.memories || [];
+        var memList = document.getElementById("memories-list");
+        if (memList) {
+          memList.innerHTML = memories.length ? memories.map(function (m) {
+            return '<div class="app-card p-4 rounded-3xl border shadow-sm"><div class="flex justify-between items-center text-xs accent-text font-semibold"><span>' + esc(m.date || "Fecha especial") + '</span><div class="flex items-center gap-2"><span class="muted-text">' + esc(m.place || "") + '</span><button type="button" data-edit-mem="' + m.id + '" class="edit-mem text-xs muted-text underline">Editar</button><button type="button" data-del-mem="' + m.id + '" class="del-mem muted-text" title="Borrar">&#10005;</button></div></div><h3 class="text-xl font-bold serif mt-1">' + esc(m.title) + '</h3><p class="text-sm mt-2 leading-relaxed whitespace-pre-line">' + esc(m.story) + '</p></div>';
+          }).join("") : '<p class="text-sm muted-text text-center py-6">Aun no hay recuerdos guardados.</p>';
+        }
+
+        var plansList = document.getElementById("plans-list");
+        if (plansList) {
+          plansList.innerHTML = plans.map(function (p) {
+            return '<div class="app-card p-3.5 rounded-2xl border flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-semibold text-sm truncate">' + esc(p.title) + '</p><p class="text-xs muted-text">' + esc(new Date(p.date).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })) + '</p></div><div class="flex items-center gap-2 shrink-0"><button type="button" data-edit-plan="' + p.id + '" class="edit-plan text-xs muted-text underline">Editar</button><button type="button" data-del-plan="' + p.id + '" class="del-plan text-xs muted-text px-1" title="Borrar">&#10005;</button></div></div>';
+          }).join("");
+        }
+
+        var filterBtn = document.getElementById("btn-filter-bucket");
+        if (filterBtn) {
+          filterBtn.textContent = state.bucketFilter === "all" ? "Todos" : (state.bucketFilter === "pending" ? "Pendientes" : "Hechos");
+        }
+        var bucket = (state.data.bucket || []).filter(function (b) {
+          if (state.bucketFilter === "pending") return !b.done;
+          if (state.bucketFilter === "done") return Boolean(b.done);
+          return true;
+        });
+        var bucketList = document.getElementById("bucket-list");
+        if (bucketList) {
+          bucketList.innerHTML = bucket.map(function (b) {
+            return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl subtle-box"><label data-bucket-id="' + b.id + '" class="bucket-item flex items-center gap-3 cursor-pointer flex-1 min-w-0"><input type="checkbox" ' + (b.done ? "checked" : "") + ' class="w-4 h-4 pointer-events-none shrink-0" /><span class="text-sm break-words ' + (b.done ? "line-through muted-text" : "") + '">' + esc(b.text) + '</span></label><button type="button" data-del-bucket="' + b.id + '" class="del-bucket text-xs muted-text px-1.5" title="Borrar">&#10005;</button></div>';
+          }).join("");
+        }
+
+        var photos = state.data.photos || [];
+        var albumGrid = document.getElementById("album-grid");
+        if (albumGrid) {
+          albumGrid.innerHTML = photos.length ? photos.map(function (ph) {
+            return '<div class="polaroid relative"><button type="button" data-del-photo="' + ph.id + '" class="del-photo absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 text-white text-xs flex items-center justify-center z-10" title="Borrar foto">&#10005;</button><img data-open-photo="' + ph.id + '" src="' + ph.src + '" class="open-photo w-full aspect-square object-cover rounded-sm cursor-pointer" /><p class="text-xs font-semibold mt-2 text-center truncate">' + esc(ph.caption) + '</p><p class="text-[10px] muted-text text-center">' + esc(ph.date) + '</p></div>';
+          }).join("") : '<p class="col-span-2 text-sm muted-text text-center py-6">Sube vuestra primera foto juntos</p>';
+        }
+      }
+
+      function changeMonth(delta) {
+        calDate.setMonth(calDate.getMonth() + delta);
+        renderCalendar();
+      }
+
+      function renderDayDetail(iso) {
+        state.selectedCalDate = iso;
+        var titleEl = document.getElementById("cal-selected-title");
+        var itemsEl = document.getElementById("cal-day-items");
+        if (!titleEl || !itemsEl) return;
+        titleEl.textContent = "Eventos del " + iso;
+        var dayPlans = (state.data.plans || []).filter(function (p) { return p.date.indexOf(iso) === 0; });
+        var dayMems = (state.data.memories || []).filter(function (m) { return m.date === iso; });
+        var html = [];
+        dayPlans.forEach(function (p) {
+          html.push('<p class="subtle-box px-3 py-1.5 rounded-xl"><strong>Plan:</strong> ' + esc(p.title) + '</p>');
+        });
+        dayMems.forEach(function (m) {
+          html.push('<p class="subtle-box px-3 py-1.5 rounded-xl"><strong>Recuerdo:</strong> ' + esc(m.title) + '</p>');
+        });
+        itemsEl.innerHTML = html.length ? html.join("") : '<p class="muted-text text-xs">No hay planes ni recuerdos registrados este dia.</p>';
+      }
+
+      function renderCalendar() {
+        var year = calDate.getFullYear(), month = calDate.getMonth();
+        var label = document.getElementById("cal-month-label");
+        if (label) label.textContent = calDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+        var firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+        var html = "<div></div>".repeat(firstDay);
+        for (var d = 1; d <= daysInMonth; d++) {
+          var iso = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          var hasEvent = (state.data.plans || []).some(function (p) { return p.date.indexOf(iso) === 0; }) || (state.data.memories || []).some(function (m) { return m.date === iso; });
+          var cls = hasEvent ? "accent-bg text-white font-bold" : "subtle-box";
+          html += '<button type="button" data-cal-day="' + iso + '" class="cal-day py-2 rounded-xl ' + cls + '">' + d + '</button>';
+        }
+        var grid = document.getElementById("cal-grid");
+        if (grid) grid.innerHTML = html;
+        if (state.selectedCalDate) renderDayDetail(state.selectedCalDate);
+      }
+
+      function exportBackup() {
+        var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "nuestro-rincon-" + (state.code || "backup") + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function importBackup(e) {
+        var file = e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(String(ev.target.result || "{}"));
+            state.data = normalizeData(parsed);
+            persist();
+            window.alert("Copia restaurada correctamente.");
+          } catch (err) {
+            window.alert("El archivo JSON no es valido.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function bindEvents() {
+        var on = function (id, fn) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", fn);
+        };
+        on("tab-create", function () { setMode("create"); });
+        on("tab-join", function () { setMode("join"); });
+        on("role-yo", function () { selectRole(ROLE_PABLO); });
+        on("role-nuria", function () { selectRole(ROLE_NURIA); });
+        on("btn-enter", enterSpace);
+        on("btn-sync", function () { syncNow(true); });
+        on("btn-theme-toggle", function () {
+          state.data.darkMode = !state.data.darkMode;
+          persist();
+        });
+        on("btn-share", shareCode);
+        on("btn-logout", logout);
+        on("btn-see-plans", function () { switchTab("planes"); });
+        on("btn-ping-love", sendLovePing);
+        on("btn-next-question", function () {
+          state.questionIdx = (state.questionIdx + 1) % QUESTIONS.length;
+          renderInicioExtras();
+        });
+        on("btn-save-answer", saveDailyAnswer);
+        on("btn-sort-notes", function () {
+          state.sortNotesDesc = !state.sortNotesDesc;
+          renderAll();
+        });
+        on("btn-add-note", addNote);
+        on("btn-toggle-mem", function () { openMemoryForm(null); });
+        on("btn-cancel-mem", closeMemoryForm);
+        on("btn-save-mem", saveMemory);
+        on("btn-roulette", spinRoulette);
+        on("btn-roulette-again", spinRoulette);
+        on("btn-roulette-to-bucket", addRouletteToBucket);
+        on("btn-save-plan", savePlan);
+        on("btn-cancel-plan", resetPlanForm);
+        on("btn-filter-bucket", function () {
+          state.bucketFilter = state.bucketFilter === "all" ? "pending" : (state.bucketFilter === "pending" ? "done" : "all");
+          renderAll();
+        });
+        on("btn-add-bucket", addBucket);
+        on("btn-prev-month", function () { changeMonth(-1); });
+        on("btn-next-month", function () { changeMonth(1); });
+        on("btn-close-photo", function () {
+          document.getElementById("photo-modal").classList.add("hidden");
+        });
+        on("btn-export-json", exportBackup);
+        on("btn-save-favs", function () {
+          state.data.favorites = {
+            song: document.getElementById("fav-song").value.trim(),
+            show: document.getElementById("fav-show").value.trim()
+          };
+          persist();
+        });
+        on("btn-save-piggy", function () {
+          var g = Number(document.getElementById("piggy-goal-input").value);
+          var add = Number(document.getElementById("piggy-add-input").value) || 0;
+          state.data.piggy = state.data.piggy || { goal: 500, saved: 0 };
+          if (g > 0) state.data.piggy.goal = g;
+          state.data.piggy.saved = Math.max(0, (Number(state.data.piggy.saved) || 0) + add);
+          document.getElementById("piggy-goal-input").value = "";
+          document.getElementById("piggy-add-input").value = "";
+          persist();
+        });
+        on("btn-add-capsule", function () {
+          var title = document.getElementById("capsule-title").value.trim();
+          var dt = document.getElementById("capsule-date").value;
+          var msg = document.getElementById("capsule-msg").value.trim();
+          if (!title || !msg) return;
+          state.data.capsules = state.data.capsules || [];
+          state.data.capsules.unshift({ id: Date.now(), title: title, unlockDate: dt, message: msg });
+          document.getElementById("capsule-title").value = "";
+          document.getElementById("capsule-msg").value = "";
+          persist();
+        });
+        on("btn-add-quote", function () {
+          var inp = document.getElementById("quote-input");
+          if (!inp || !inp.value.trim()) return;
+          state.data.quotes = state.data.quotes || [];
+          state.data.quotes.unshift({ id: Date.now(), text: inp.value.trim(), author: state.role });
+          inp.value = "";
+          persist();
+        });
+        on("btn-add-spot", function () {
+          var inp = document.getElementById("spot-input");
+          if (!inp || !inp.value.trim()) return;
+          state.data.spots = state.data.spots || [];
+          state.data.spots.unshift({ id: Date.now(), name: inp.value.trim(), visited: false });
+          inp.value = "";
+          persist();
+        });
+
+        document.querySelectorAll(".mood-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setMood(btn.getAttribute("data-mood") || "");
+          });
+        });
+
+        document.querySelectorAll(".theme-swatch").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.data.theme = btn.getAttribute("data-theme") || "rose";
+            persist();
+          });
+        });
+
+        var noteInput = document.getElementById("note-input");
+        if (noteInput) {
+          noteInput.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") { ev.preventDefault(); addNote(); }
+          });
+        }
+
+        var bucketInput = document.getElementById("bucket-input");
+        if (bucketInput) {
+          bucketInput.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") { ev.preventDefault(); addBucket(); }
+          });
+        }
+
+        var photoInput = document.getElementById("photo-file");
+        if (photoInput) photoInput.addEventListener("change", handlePhotoUpload);
+
+        var importInput = document.getElementById("import-json-file");
+        if (importInput) importInput.addEventListener("change", importBackup);
+
+        document.querySelectorAll(".nav-btn, .top-tab").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var tab = btn.getAttribute("data-tab");
+            if (tab) switchTab(tab);
+          });
+        });
+
+        document.addEventListener("click", function (ev) {
+          var target = ev.target && ev.target.closest ? ev.target : null;
+          if (!target) return;
+
+          var calDayBtn = target.closest(".cal-day");
+          if (calDayBtn) { renderDayDetail(calDayBtn.getAttribute("data-cal-day")); return; }
+
+          var openPhotoBtn = target.closest(".open-photo");
+          if (openPhotoBtn) { openPhotoModal(Number(openPhotoBtn.getAttribute("data-open-photo"))); return; }
+
+          var editMemBtn = target.closest(".edit-mem");
+          if (editMemBtn) {
+            var mId = Number(editMemBtn.getAttribute("data-edit-mem"));
+            var mem = (state.data.memories || []).find(function (x) { return x.id === mId; });
+            if (mem) openMemoryForm(mem);
+            return;
+          }
+
+          var editPlanBtn = target.closest(".edit-plan");
+          if (editPlanBtn) {
+            var pId = Number(editPlanBtn.getAttribute("data-edit-plan"));
+            var pl = (state.data.plans || []).find(function (x) { return x.id === pId; });
+            if (pl) startEditPlan(pl);
+            return;
+          }
+
+          var delNoteBtn = target.closest(".del-note");
+          if (delNoteBtn) { deleteNote(Number(delNoteBtn.getAttribute("data-del-note"))); return; }
+
+          var reactBtn = target.closest(".note-react");
+          if (reactBtn) { cycleReaction(Number(reactBtn.getAttribute("data-note-id"))); return; }
+
+          var delMemBtn = target.closest(".del-mem");
+          if (delMemBtn) { deleteMemory(Number(delMemBtn.getAttribute("data-del-mem"))); return; }
+
+          var delPlanBtn = target.closest(".del-plan");
+          if (delPlanBtn) { deletePlan(Number(delPlanBtn.getAttribute("data-del-plan"))); return; }
+
+          var delBucketBtn = target.closest(".del-bucket");
+          if (delBucketBtn) { deleteBucket(Number(delBucketBtn.getAttribute("data-del-bucket"))); return; }
+
+          var delPhotoBtn = target.closest(".del-photo");
+          if (delPhotoBtn) { deletePhoto(Number(delPhotoBtn.getAttribute("data-del-photo"))); return; }
+
+          var delCapBtn = target.closest(".del-cap");
+          if (delCapBtn) {
+            var cId = Number(delCapBtn.getAttribute("data-del-cap"));
+            state.data.capsules = (state.data.capsules || []).filter(function (c) { return c.id !== cId; });
+            persist();
+            return;
+          }
+
+          var delQuoteBtn = target.closest(".del-quote");
+          if (delQuoteBtn) {
+            var qId = Number(delQuoteBtn.getAttribute("data-del-quote"));
+            state.data.quotes = (state.data.quotes || []).filter(function (q) { return q.id !== qId; });
+            persist();
+            return;
+          }
+
+          var delSpotBtn = target.closest(".del-spot");
+          if (delSpotBtn) {
+            var sId = Number(delSpotBtn.getAttribute("data-del-spot"));
+            state.data.spots = (state.data.spots || []).filter(function (s) { return s.id !== sId; });
+            persist();
+            return;
+          }
+
+          var spotLbl = target.closest(".spot-item");
+          if (spotLbl) {
+            var spId = Number(spotLbl.getAttribute("data-spot-id"));
+            var sp = (state.data.spots || []).find(function (s) { return s.id === spId; });
+            if (sp) { sp.visited = !sp.visited; persist(); }
+            return;
+          }
+
+          var bucketLbl = target.closest(".bucket-item");
+          if (bucketLbl) {
+            toggleBucket(Number(bucketLbl.getAttribute("data-bucket-id")));
+          }
+        });
+      }
+
+      setInterval(updateCounters, 1000);
+      bindEvents();
+      selectRole(state.role);
+
+      try {
+        var urlCode = new URLSearchParams(window.location.search).get("code");
+        var codeInput = document.getElementById("input-code");
+        if (urlCode && codeInput) {
+          codeInput.value = urlCode;
+          setMode("join");
+        } else if (state.code && codeInput) {
+          codeInput.value = state.code;
+          enterSpace();
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
